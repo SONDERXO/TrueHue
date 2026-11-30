@@ -1,5 +1,7 @@
 # TrueHue: thesis-writing entry point
 
+**Android inference and photo-processing timing · 30 November 2026.** On an OPPO A94 running Android 13, build .27 averaged 51.34 μs per WB314 tree prediction and 25.03 s to prepare a full-resolution result. The tree benchmark recorded 100,000 predictions. The photo benchmark recorded 12 measured runs across three 3,072 × 4,080 portraits. The host command reached its timeout during the planned fifth photo round, leaving four complete measured rounds. [Measurement scope and manuscript wording](docs/thesis/android-inference-timing-2026-11-30.md)
+
 **Android .25 expert feedback freeze · 27 November 2026.** The frozen build retains guarded default correction and reduces contrast at protected jaw seams. The 20 upload pairs use the same MST-E development photos and Form order. [Build, verification, and feedback guidance](docs/android-wb314-expert-review-freeze-2026-11-27.md)
 
 **Real-portrait exposure decisions · 25 November 2026.** Emulator build .20 recovered one earlier brightness miss, preserved a keep-as-is photo and repeated one facial measurement stop. [Results and decision stages](docs/android-wb314-face-measurement-retry-2026-11-24.md#real-portrait-exposure-decision-follow-up)

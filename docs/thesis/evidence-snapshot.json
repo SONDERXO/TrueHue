@@ -1,7 +1,41 @@
 {
-  "checkpoint": "2026-11-25",
+  "checkpoint": "2026-11-30",
   "kind": "Selected aggregate evidence, not raw data or final qualification",
   "model_ready": false,
+  "android_inference_timing_2026_11_30": {
+    "source": "docs/thesis/android-inference-timing-2026-11-30.md",
+    "measurement_date": "2026-11-30",
+    "device": "OPPO A94 (CPH2203)",
+    "android_version": 13,
+    "app_version": "1.0-wb314-highlight-test.27",
+    "tree_prediction": {
+      "warmup_batches": 5,
+      "measured_batches": 20,
+      "predictions_per_batch": 5000,
+      "measured_predictions": 100000,
+      "mean_microseconds": 51.3421577,
+      "minimum_batch_mean_microseconds": 49.6055692,
+      "maximum_batch_mean_microseconds": 72.6505384
+    },
+    "photo_processing": {
+      "source_photographs": 3,
+      "input_dimensions_pixels": [
+        3072,
+        4080
+      ],
+      "warmup_runs": 3,
+      "measured_runs": 12,
+      "complete_measured_rounds": 4,
+      "planned_measured_rounds": 5,
+      "mean_seconds": 25.034632475833334,
+      "minimum_seconds": 20.247898232,
+      "maximum_seconds": 29.697264617,
+      "first_session_run_seconds": 38.410235079,
+      "timed_interval": "Correction operation to result files being ready for display",
+      "scope": "Glasses choice set before timing. Excludes photo selection, drawing the comparison screen and saving to the gallery.",
+      "stopping_reason": "Host command timed out during the planned fifth measured round."
+    }
+  },
   "studies": {
     "wb314": {
       "local_source": "outputs/wb_feature_direct_prediction_v1/summary.json",

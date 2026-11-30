@@ -5,6 +5,7 @@ Titles identify records; they do not certify completion or supersede later resul
 
 Personal appeal-letter material is excluded. Original file encodings are preserved in Git; the upload text uses decoded UTF-8 copies.
 
+- [Android inference and photo-processing time on the OPPO A94](android-inference-timing-2026-11-30.md)
 - [WB314 colour-cast training trial protocol](../wb314-colour-cast-training-protocol-2026-11-24.md)
 - [WB314 colour-cast training trial results](../wb314-colour-cast-training-results-2026-11-24.md)
 - [Android face measurement retry on everyday portraits](../android-wb314-face-measurement-retry-2026-11-24.md)
