@@ -1,100 +1,45 @@
 # TrueHue
 
-Smartphone-based post-capture skin-tone correction using ITA estimation and
-machine learning. University of San Carlos thesis project.
+**On-device exposure and color correction for Android portraits.**
 
-**Development is ongoing. Reliable ITA-to-MST mapping and reliable automatic
-correction remain unfinished.** Software checks and target-aware diagnostic
-fits do not establish a validated correction model.
+TrueHue is a University of San Carlos thesis research prototype. It analyzes a photo after capture, estimates skin tone from visible facial skin, and predicts localized brightness and color adjustments. The Android app processes photos locally and prepares a before-and-after comparison at the original image dimensions.
 
-## Retained approach
+[Research overview](https://github.com/SONDERXO/TrueHue/blob/ffhq-correction-development-20261105/THESIS_START_HERE.md) · [Android source](https://github.com/SONDERXO/TrueHue/tree/ffhq-correction-development-20261105/android-app) · [Setup guide](docs/collaborator-setup.md)
 
-Face detection -> facial skin measurement -> ITA -> calibrated MST -> facial
-statistics and decision-tree gamma/red/blue correction -> corrected photograph.
-The written task is synthetic photographic restoration toward an original
-reference, rather than proof of recovery of intrinsic skin colour.
+## How it works
 
-Correction development uses whole-face and visible-neck support with enclosed
-hole filling and inward edge blending. Measurement excludes internal features,
-hair and neck. FaceOcc is a preferred experimental measurement candidate.
-The Android/desktop demos still use their older experimental baseline.
-The fourth contrast control is a separate experiment, not an adopted output.
-
-## Start here
-
-- [Partner clone/setup and collaboration guide](docs/collaborator-setup.md).
-
-- [Organised documentation guide](docs/README.md).
-- [Searchable project catalogue](PROJECT.html) (open locally in a browser).
-- [Grouped VS Code workspace](TrueHue.code-workspace) (open as a workspace).
-- [All documents by topic](docs/navigation/research-library.md) and [script catalogue](scripts/README.md).
-
-- [Current session handoff](docs/session-handoff-2026-10-30.md) (latest entries first).
-- [Methods and interim results](docs/thesis-methods-results-draft-2026-11-03.md).
-- [Discussion, limitations and interim conclusion](docs/thesis-discussion-limitations-conclusion-draft-2026-11-03.md).
-- [Changes from the proposal](docs/panel-change-register.md).
-- [Integrated correction plan](docs/integrated-correction-development-plan-2026-11-03.md).
-- [FFHQ source preparation](docs/ffhq-source-preparation-results-2026-11-03.md).
-- [Android setup and current implementation](android-app/README.md).
-- [Repository maintenance record](docs/repository-maintenance-2026-11-04.md).
-
-The FFHQ check acquired 12 fixed photographic candidates. Mask/support checks
-are next; ITA-to-MST work is deferred for this source-preparation phase. No
-full-method training or invented MST labels follow from that deferral.
-DAST has been dropped from active acquisition at the user's request.
-
-## Repository layout
-
-| Folder | Contents |
-|---|---|
-| `src/` | Python implementation, imported using the `src.` namespace |
-| `tests/` | Python verification |
-| `scripts/` | Numbered experiment, acquisition and verification entry points |
-| `docs/` | Protocols, results, decisions and dated working thesis drafts |
-| `android-app/` | Kotlin/Compose app and Android/JVM tests |
-| `data/`, `models/`, `outputs/` | Local datasets, model weights and experiment evidence; ignored by Git |
-| `tmp/`, `output/` | Local build/render intermediates and generated reports; ignored by Git |
-
-Historical scripts and results are retained for provenance. Do not treat every
-script as a current workflow. Follow its protocol and current handoff before
-running it; old approvals, lookups and mask contracts may be incompatible.
-
-## Python setup
-
-Run commands from the repository root. The current local environment uses
-Python 3.14; package metadata allows Python 3.10 and later.
-
-```powershell
-python -m venv venv
-venv\Scripts\python.exe -m pip install -r requirements.txt
-venv\Scripts\python.exe scripts/run_hello_world.py
-venv\Scripts\python.exe -m pytest tests/ -q
+```mermaid
+flowchart LR
+    A[Select a portrait] --> B[Detect the face and build masks]
+    B --> C[Measure skin tone and extract image features]
+    C --> D[Predict five correction controls]
+    D --> E[Apply adjustments inside the correction mask]
+    E --> F[Compare and export at original size]
 ```
 
-The full suite includes desktop GUI checks requiring a working Tcl/Tk install.
-For this Windows environment, the documented broader check excludes that file:
+The WB314 model is a depth-four regression tree that uses a 314-feature input to predict gamma, exposure gain, red balance, blue balance, and chroma scale. TrueHue computes Individual Typology Angle (ITA) and estimates Monk Skin Tone (MST). The fitted tree's splits use other image features. The app can return an unchanged result when its correction checks determine that an edit should be skipped. [Method and evaluation design](https://github.com/SONDERXO/TrueHue/blob/ffhq-correction-development-20261105/docs/wb314-completion-blockers-and-two-round-plan-2026-11-19.md#cross-check-against-the-proposal)
 
-```powershell
-venv\Scripts\python.exe -B -m pytest tests/ --ignore=tests/test_demo_desktop.py -q -p no:cacheprovider
-```
+## Selected results
 
-Some research scripts require separately acquired model weights and local saved
-artifacts. A fresh clone is the source/documentation checkout, not a complete
-copy of the research datasets or a turnkey reproduction of every experiment.
-FaceOcc inference uses its separate local environment; do not install its
-optional research stack into the main environment automatically.
+| Evaluation | Observed result |
+| --- | --- |
+| Controlled restoration · Android Soft Edge Test .5 | All eight underexposed cases moved closer to their original reference images. Mean CIEDE2000 error fell from **7.41 to 2.43** for underexposure and from **10.11 to 2.92** for underexposure with a color cast. Each condition used four portraits. |
+| Decision-tree timing · Android Highlight Test .27 | **51.34 µs per prediction** on an OPPO A94 running Android 13, averaged over 100,000 predictions. |
+| Full photo processing · Android Highlight Test .27 | **25.03 s** on average to prepare the result files, with a range of **20.25–29.70 s** across 12 measured runs on three 3072 × 4080 portraits. |
 
-## Local artifacts and data
+The controlled evaluation used 24 cases from four studio portraits. All four color-only cases and all eight overexposed cases stayed unchanged. A host timeout ended the timing test during the fifth planned photo round, leaving four complete measured rounds. Skin-tone estimation accuracy and correction consistency across independently labeled skin-tone groups remain unverified. [Controlled evaluation](https://github.com/SONDERXO/TrueHue/blob/ffhq-correction-development-20261105/docs/wb314-final-evaluation-preflight-2026-11-22.md#completed-correction-only-test) · [Physical-phone benchmark](https://github.com/SONDERXO/TrueHue/blob/ffhq-correction-development-20261105/docs/thesis/android-inference-timing-2026-11-30.md)
 
-Raw photos, trained/downloaded model binaries, APKs, SDKs, virtual environments,
-private machine settings, generated galleries and experiment snapshots stay
-local. Removing them from Git consideration does not delete them from disk.
-Dataset licences and per-photo attribution still govern their use. Preserve
-saved failures, source hashes, user decisions, reserved roles and frozen evidence.
-The proposal PDF is an unchanged local reference and is excluded from Git;
-place it locally when reproducing checks that require its bytes. Dated Markdown
-files are working drafts and are not a submitted or approved replacement.
+## Explore the repository
 
-## Team
+| Path | What you’ll find |
+| --- | --- |
+| [`android-app/`](android-app/) | Kotlin and Jetpack Compose prototype, on-device processing, and Android tests. |
+| [`src/`](src/) | Python research implementation for masking, skin measurement, training, and correction. |
+| [`tests/`](tests/) | Software checks for the Python pipeline and correction math. |
+| [`docs/`](docs/) | Repository guides, experiment protocols, and development records. |
+
+The default branch contains the shared source baseline. The research branch contains newer Android experiments and thesis results. A clone provides source and documentation. Android correction runs require separately provisioned research assets, and the repository excludes private research photos and packaged APKs. Use the setup guide for a source-only smoke test and see the third-party notices for dataset and dependency attribution. [Research branch](https://github.com/SONDERXO/TrueHue/tree/ffhq-correction-development-20261105) · [Third-party notices](docs/third-party/)
+
+## Authors
 
 Nythan John Rivera and Oceane Rim Dardare, University of San Carlos.
